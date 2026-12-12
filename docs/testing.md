@@ -133,8 +133,29 @@ else: a record for a build is a statement that the run happened.
 The template ships no `compatibility.yaml`, so that a new app does not
 start with a result it has not earned.
 
+## From a device in the home
+
+An app that changes the gateway or serves the home is checked from a
+device on the gateway's LAN. Start the gateway with one:
+
+```bash
+docker run -d --name gateway --network lab --device /dev/kvm \
+  --cap-add NET_ADMIN --device /dev/net/tun \
+  -e REGISTRY_INSECURE=1 -e HOME_DEVICE=1 prplos-harness
+```
+
+`home` runs a command as that device, through the gateway:
+
+```bash
+docker exec gateway home curl -s -o /dev/null -w '%{http_code}\n' http://collector/
+docker exec gateway home curl -s http://192.168.1.1:8080/
+```
+
+Record what the device saw, not what the table says. A rule can be
+written exactly as intended and do something else.
+
 ## What this does not show
 
 The harness is x86-64 and emulated. It says nothing about ARM, about a
-vendor's firmware, or about memory on real hardware. A result from it
+vendor's firmware, about Wi-Fi clients, or about memory on real hardware. A result from it
 is a result for this firmware build in emulation.
