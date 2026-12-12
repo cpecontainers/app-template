@@ -86,8 +86,13 @@ name. The image is published under the repository's name, so the two
 never differ. Repositories elsewhere are named as their owners like.
 
 `app.yaml` says what the app is, what it ships and what it needs from a
-gateway. Each requirement is marked required or optional, with what the
-app does without it.
+gateway. List what it needs under `spec.requires`, by the names in the
+index's [features.yaml](https://github.com/cpecontainers/index/blob/main/features.yaml),
+each as required or optional, with what the app does without it. The
+catalogue shows each with its description, and
+[cpecontainers.io/features](https://cpecontainers.io/features/) lists
+them all with how a gateway provides each. A need no name covers is
+added there by pull request, not invented in one app.
 
 [docs/gateways.md](docs/gateways.md) is what a gateway gives an app and
 what it withholds without saying so. Read it before the first install:
