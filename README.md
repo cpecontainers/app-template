@@ -106,10 +106,7 @@ workflow: static binaries for armv7, aarch64 and x86_64 with
 `SHA256SUMS` and a build provenance attestation each, and an image for
 the same three architectures at `ghcr.io/<owner>/<repo>:<version>`,
 signed with cosign's keyless signing. `image.txt` on the release gives
-the image by digest. Each architecture's image is also tagged by
-itself, `<version>-amd64`, `<version>-arm64` and `<version>-armv7`, for
-gateways whose puller cannot read a multi-architecture image;
-`images-by-architecture.txt` lists them.
+the image by digest.
 
 Each architecture's image is also tagged by itself, `<version>-amd64`,
 `<version>-arm64` and `<version>-armv7`, for gateways whose puller
