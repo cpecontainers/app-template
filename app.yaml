@@ -24,6 +24,7 @@ spec:
     processes: 1
     persistentWrites: none
   requires:
+    # Names from features.yaml in github.com/cpecontainers/index.
     # required: the app does nothing useful without it.
     # optional: one feature is unavailable without it, named in "without".
     - feature: network
