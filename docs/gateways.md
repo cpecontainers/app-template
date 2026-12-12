@@ -113,12 +113,16 @@ Dobby, execution environments `default`, `test` and `user`.
   around the same static binary. The URL's host needs a dot in it.
 - **No install-time settings.** They are the `env` in the bundle's
   `config.json`, so a different setting is a different bundle.
+  `rdkb/config.json` is the bundle's configuration and
+  `rdkb/bundle.sh` makes one, with any settings given to it.
 - **The bundle decides its own isolation.** With no network namespace
   in `config.json` the app shares the gateway's network: it measures
   from the gateway itself, and it could open a ping socket, so ICMP
   worked here and nowhere else.
 - **Bind-mount `/etc/resolv.conf`** from the gateway in `config.json`
   to give the app the gateway's resolver.
+- **A 32-bit app runs on the 64-bit image.** Its kernel runs 32-bit
+  Arm binaries, so the armv7 bundle ran there too, as a 32-bit process.
 - **An app did not start after a reboot.** The deployment unit stayed
   `Installed` and the execution unit `Idle` until
   `SetRequestedState(RequestedState=Active)`. An uninstall stops the

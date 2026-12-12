@@ -69,14 +69,19 @@ of life anyone outside can see. An app needs one.
 Use this repository as a template, then:
 
 1. Rename `app`: the package in `Cargo.toml`, the binary in
-   `Dockerfile` and `.github/workflows/release-please.yml`, and the
-   name in `app.yaml`.
+   `Dockerfile`, `.github/workflows/release-please.yml`,
+   `.github/workflows/ci.yml` and `rdkb/config.json`, and the name in
+   `app.yaml`.
 2. Replace `src/main.rs` with the app. `src/report.rs`, the HTTP POST,
    is worth keeping. Keep the settings in the environment, and report
    what the container could not do instead of failing quietly.
-3. Set the app's size budget in `app.yaml` and
+3. Give `rdkb/config.json` what the app needs on RDK-B: its settings
+   and their defaults in `env`, and the mounts. It shares the gateway's
+   network and resolver as it stands; a USP Service also needs the
+   Broker's sockets, `/var/run/usp`, bound in.
+4. Set the app's size budget in `app.yaml` and
    `.github/workflows/ci.yml`. Raise it deliberately, with the reason.
-4. Run the procedure in [docs/testing.md](docs/testing.md) and keep
+5. Run the procedure in [docs/testing.md](docs/testing.md) and keep
    what it showed.
 
 Name the repository for what it is. In the cpecontainers organisation a
@@ -122,6 +127,21 @@ Two settings belong to the repository's owner:
 - A new package on `ghcr.io` starts private. Make it public in the
   package's settings after the first release.
 
+RDK-B pulls no image. Its software module manager fetches a tar of an
+OCI bundle over HTTP and runs it with Dobby, so each release also
+carries `<name>-rdkb-arm64.tar` and `<name>-rdkb-armv7.tar`, around the
+same binaries and in the same sums and attestations. An install passes
+an app no settings on RDK-B; they are in the bundle. To change one,
+make a bundle around the released binary:
+
+```bash
+rdkb/bundle.sh app-aarch64-unknown-linux-musl arm64 app.tar \
+  APP_COLLECTOR_URL=http://collector.example/reports
+```
+
+Serve it over HTTP from a host whose name has a dot in it, and install
+it by URL with `ExecutionEnvRef="default"`.
+
 No gateway we know of checks a signature at install. The signatures are
 for whoever serves the package to the gateway to check first.
 
@@ -132,9 +152,11 @@ is switched off here and runs in the repositories made from it.
 
 - `http://` collectors only, and no credentials.
 - Settings are read at start. Changing one is a reinstall or a restart.
-- The heartbeat has run on prplOS 5.2.1 (x86-64, emulated). The gateway
-  notes also cover OpenWrt and RDK-B, from runs of
+- The heartbeat has run on prplOS 5.2.1 (x86-64, emulated) and, from
+  its bundles, on RDK-B 2026Q1 (64-bit Arm, emulated). The gateway
+  notes also cover OpenWrt, from runs of
   [app-sample-probe](https://github.com/cpecontainers/app-sample-probe). Nothing here says
   anything runs on other firmware, or on hardware.
-- No package for RDK-B is built: it takes an OCI bundle tar, not an
-  image.
+- The RDK-B bundles have run on the 64-bit Arm reference image only,
+  the armv7 one as a 32-bit process on its 64-bit kernel. Neither has
+  run on a 32-bit gateway.
