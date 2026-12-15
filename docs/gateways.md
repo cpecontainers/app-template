@@ -30,6 +30,11 @@ deployment unit `Installed` and the execution unit `Active`.
 - **A few megabytes.** Memory and disk limits are set by the firmware.
   Read `Device.SoftwareModules.ExecEnv.{i}.AvailableMemory` and
   `AvailableDiskSpace` before choosing what to install.
+- **The limit is enforced by killing the app.** The kernel ends the
+  process when the container passes its memory limit, and the execution
+  unit can go on reading `Active` with nothing running. Bound anything
+  kept between reports by bytes, not by a count of entries whose size
+  depends on the home, and have whatever starts the app start it again.
 - **Output may go nowhere.** stdout and stderr are discarded on some
   runtimes and logged on others. An
   app that only prints cannot be seen from outside the gateway.
