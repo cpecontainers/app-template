@@ -3,7 +3,7 @@
 A starting point for an app that runs on a broadband gateway.
 
 It holds everything around the app and almost no app: a static build
-for three architectures, an image that contains only the binary, a size
+for four architectures, an image that contains only the binary, a size
 budget that CI enforces, signed releases, a manifest, and a procedure
 for proving an install on real gateway firmware. The code is a
 heartbeat of about a hundred lines, there so that all of that can be
@@ -25,6 +25,7 @@ The heartbeat, measured, is the floor an app starts from:
 |---|---|
 | Binary, armv7 | 364 KB |
 | Binary, aarch64 | 351 KB |
+| Binary, mips64 | 517 KB |
 | Binary, x86_64 and the image | 380 KB |
 | Resident memory, running on prplOS 5.2.1 | 344 KB |
 | Processes and threads | 1 |
@@ -107,14 +108,14 @@ as running and doing nothing.
 ## Releases
 
 Merging the Release PR tags the version and publishes, from the release
-workflow: static binaries for armv7, aarch64 and x86_64 with
+workflow: static binaries for armv7, aarch64, x86_64 and mips64 with
 `SHA256SUMS` and a build provenance attestation each, and an image for
-the same three architectures at `ghcr.io/<owner>/<repo>:<version>`,
+the same four architectures at `ghcr.io/<owner>/<repo>:<version>`,
 signed with cosign's keyless signing. `image.txt` on the release gives
 the image by digest.
 
 Each architecture's image is also tagged by itself, `<version>-amd64`,
-`<version>-arm64` and `<version>-armv7`, for gateways whose puller
+`<version>-arm64`, `<version>-armv7` and `<version>-mips64`, for gateways whose puller
 cannot read a multi-architecture image. `images-by-architecture.txt` on
 the release lists them by digest, and each is signed.
 
