@@ -24,6 +24,9 @@ fn heartbeat(time: u64, count: u64) -> String {
 }
 
 fn main() {
+    // The app is its container's first process, which gets no stop
+    // signal unless it asks: without this a stop waits for the kill.
+    usp::stop::exit_on_signal();
     let once = std::env::args().any(|a| a == "--once");
     let interval = env("APP_INTERVAL_SECONDS")
         .and_then(|v| v.parse().ok())
