@@ -16,6 +16,21 @@ fn env(name: &str) -> Option<String> {
     std::env::var(name).ok().filter(|v| !v.is_empty())
 }
 
+/// A whole number above 0. A value that is not one ends the app: running on
+/// a default nobody chose looks like working.
+fn number<T: std::str::FromStr + PartialOrd + Default>(name: &str, default: T) -> T {
+    let Some(value) = env(name) else {
+        return default;
+    };
+    match value.parse() {
+        Ok(n) if n > T::default() => n,
+        _ => {
+            eprintln!("app: {name}: {value} is not a whole number above 0, or is too large");
+            std::process::exit(2);
+        }
+    }
+}
+
 fn heartbeat(time: u64, count: u64) -> String {
     format!(
         r#"{{"app":"app","version":"{}","time":{time},"count":{count}}}"#,
@@ -28,10 +43,7 @@ fn main() {
     // signal unless it asks: without this a stop waits for the kill.
     usp::stop::exit_on_signal();
     let once = std::env::args().any(|a| a == "--once");
-    let interval = env("APP_INTERVAL_SECONDS")
-        .and_then(|v| v.parse().ok())
-        .filter(|s| *s > 0)
-        .unwrap_or(60);
+    let interval = number("APP_INTERVAL_SECONDS", 60);
     let collector = match env("APP_COLLECTOR_URL").map(|u| report::Url::parse(&u)) {
         Some(Ok(url)) => Some(url),
         Some(Err(e)) => {

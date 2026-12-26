@@ -11,6 +11,11 @@ prpl Foundation's firmware under QEMU. It needs Docker and, for
 reasonable speed, `/dev/kvm`. Build the harness image first, from a
 checkout of cpe-labs: `docker build -t prplos-harness harness/prplos/`.
 
+`python3 scripts/run-on-gateway.py prplos` does all of this by itself:
+install, reports, a reboot and an uninstall. With `openwrt` it does the
+same on OpenWrt. What follows is the procedure by hand, for prplOS, for
+when an install needs looking into.
+
 ## Set up
 
 A network, a registry the gateway can pull from, a receiver that prints
