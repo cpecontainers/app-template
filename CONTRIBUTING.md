@@ -9,6 +9,8 @@ cargo clippy --all-targets -- -D warnings
 cargo test
 docker build --target binaries -o out .   # static binaries per architecture
 docker build --target test-mips64 .       # the tests on a big-endian CPU
+shellcheck -S warning scripts/*.sh tests/template/run.sh
+sh tests/template/run.sh                  # the scripts, on an app made from this
 ```
 
 CI fails a binary over the budget in `.github/workflows/ci.yml`. A

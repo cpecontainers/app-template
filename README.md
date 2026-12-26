@@ -67,23 +67,34 @@ of life anyone outside can see. An app needs one.
 
 ## Start an app from it
 
-Use this repository as a template, then:
+Use this repository as a template, or copy it:
 
-1. Rename `app`: the package in `Cargo.toml`, the binary in
-   `Dockerfile`, `.github/workflows/release-please.yml`,
-   `.github/workflows/ci.yml` and `rdkb/config.json`, and the name in
-   `app.yaml`.
-2. Replace `src/main.rs` with the app. `src/report.rs`, the HTTP POST,
-   is worth keeping. Keep the settings in the environment, and report
-   what the container could not do instead of failing quietly.
+```bash
+git clone --depth 1 https://github.com/cpecontainers/app-template app-uptime
+cd app-uptime
+rm -rf .git && git init
+sh scripts/rename.sh uptime "Reports how long the gateway has been up"
+```
+
+Then:
+
+1. Read [AGENTS.md](AGENTS.md). It is one page, for a person or a coding
+   agent: what a gateway does not give an app, and what the app must do
+   about it.
+2. Replace the heartbeat in `src/main.rs` with the app. `src/report.rs`,
+   the HTTP POST, is worth keeping.
 3. Give `rdkb/config.json` what the app needs on RDK-B: its settings
    and their defaults in `env`, and the mounts. It shares the gateway's
    network and resolver as it stands; a USP Service also needs the
    Broker's sockets, `/var/run/usp`, bound in.
 4. Set the app's size budget in `app.yaml` and
    `.github/workflows/ci.yml`. Raise it deliberately, with the reason.
-5. Run the procedure in [docs/testing.md](docs/testing.md) and keep
-   what it showed.
+5. Run `sh scripts/check-app.sh`. It looks for what is left of the
+   template, then runs the app with no settings, bad settings, a host
+   that does not answer and a collector that is down.
+6. Run `python3 scripts/run-on-gateway.py prplos`, which installs the app
+   on emulated firmware. [docs/testing.md](docs/testing.md) is the same
+   test by hand.
 
 Name the repository for what it is. In the cpecontainers organisation a
 sample app is `app-sample-<name>` and a maintained app is
