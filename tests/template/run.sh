@@ -1,7 +1,6 @@
 #!/bin/sh
 # Tests the scripts on an app made from this template: that a finished app
-# passes, and that each mistake is caught. Needs cargo, curl, python3 and
-# network access. FEATURES_FILE points it at a local features.yaml.
+# passes, and that each mistake is caught. Needs cargo and python3.
 #
 #   run.sh [rename|files|behaviour|needs]   one part, or all of them. The
 #                                           parts share nothing and can run
@@ -18,11 +17,7 @@ work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 export CARGO_TARGET_DIR="${CARGO_TARGET_DIR:-$work/target}"
 failed=0
-if [ -z "${FEATURES_FILE:-}" ]; then
-    FEATURES_FILE=$work/features.yaml
-    curl -fsSL --max-time 20 -o "$FEATURES_FILE" https://raw.githubusercontent.com/cpecontainers/index/main/features.yaml || exit 1
-fi
-export FEATURES_FILE
+export FEATURES_FILE="$here/features.yaml"
 
 # expect <what> <exit code> <text in the output> <command...>
 expect() {

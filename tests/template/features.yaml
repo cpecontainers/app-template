@@ -1,0 +1,11 @@
+# The few feature names the tests use, in the form of the index's own list,
+# so that a test does not fail when that list cannot be fetched.
+features:
+  - name: network
+    description: A network interface with a route out
+  - name: resolver
+    description: Host names resolve
+  - name: wan-egress-tcp
+    description: TCP connections out through the WAN
+  - name: wan-egress-http
+    description: HTTP requests out through the WAN
