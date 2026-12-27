@@ -22,7 +22,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [rename, files, behaviour, needs]
+        part: [rename, files, behaviour, needs, records]
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@1.94

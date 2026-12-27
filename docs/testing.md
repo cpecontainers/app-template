@@ -135,6 +135,11 @@ place of `harness`. Name a check after the requirement in `app.yaml` it
 proves where there is one. Write down what was measured and nothing
 else: a record for a build is a statement that the run happened.
 
+A `note` is one line of at most 240 characters, and `build` of at most
+80. The catalogue shows none of an app's records when one breaks a rule,
+so `python3 scripts/check-compatibility.py` checks them first, and CI runs
+it.
+
 The template ships no `compatibility.yaml`, so that a new app does not
 start with a result it has not earned.
 
