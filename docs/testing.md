@@ -140,6 +140,12 @@ A `note` is one line of at most 240 characters, and `build` of at most
 so `python3 scripts/check-compatibility.py` checks them first, and CI runs
 it.
 
+Then read what the [guides](https://github.com/cpecontainers/guides) say
+about the same thing: `ecosystems.md`, `data-model.md` and the table at the
+end of `runtime.md`. Where the run shows something new, or shows a guide
+wrong, correct it in the same sitting. A cell that says "Not tried" is out
+of date the moment an app has tried it.
+
 The template ships no `compatibility.yaml`, so that a new app does not
 start with a result it has not earned.
 

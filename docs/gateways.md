@@ -7,6 +7,10 @@ one and what to check, written from installs on three open gateway
 firmwares. They agree on less than the standard suggests: the same app
 needed a different install on each.
 
+The [guides](https://cpecontainers.io/guides/ecosystems/) compare the three
+in full, and say what the cpe-labs harnesses fix in each, which a real
+gateway may not have.
+
 Two rules first.
 
 **What an app can do is a property of a firmware build, not of a
@@ -89,18 +93,23 @@ environment `oci`.
 - **No `/etc/resolv.conf`.** An image that holds only a binary has no
   `/etc`, and nothing is mounted there. Use the default gateway as the
   resolver: it is the gateway's DNS forwarder.
-- **`EnvVariable` is not applied on a first install.** It is accepted
-  and stored, and the container starts without it, so an app whose
-  collector comes from a setting reports nowhere. The container runner
-  returns early once the network is set up, before it adds the
-  variables.
+- **A bundle tar gets more than an image.** `InstallDU()` also takes a tar
+  of an OCI bundle over HTTP, and runs it as its `config.json` says. With no
+  network namespace there, the app is on the gateway's network. The tar
+  `rdkb/bundle.sh` makes installs here too.
+- **The Broker's sockets are not there as shipped.** cpe-labs adds them to
+  every container. Elsewhere the Broker has to be given them, and a bundle
+  has to mount them.
+- **`EnvVariable` is not applied on a first install, as shipped.** It is
+  accepted and stored, and the container starts without it, so an app whose
+  collector comes from a setting reports nowhere. cpe-labs fixes this.
 - **stdout reaches the system log,** unlike on prplOS.
 - **The gateway runs `grep`, `df` and `uname` inside the container** to
   fill in the execution unit's figures. In an image without them it
   logs an error each time and the figures stay empty. The app is not
   affected.
-- An uninstall stops the process, and an app comes back by itself after
-  a reboot.
+- An app comes back by itself after a reboot. An uninstall fails as
+  shipped. cpe-labs fixes it, and gives the app 30 seconds to clean up.
 
 ## RDK-B 2026Q1
 
@@ -117,8 +126,11 @@ Dobby, execution environments `default`, `test` and `user`.
   `rdkb/bundle.sh` makes one, with any settings given to it.
 - **The bundle decides its own isolation.** With no network namespace
   in `config.json` the app shares the gateway's network: it measures
-  from the gateway itself, and it could open a ping socket, so ICMP
-  worked here and nowhere else.
+  from the gateway itself, and it could open a ping socket.
+- **An install from the same URL uses the package it already has.** Give a
+  new build a new URL. A download that fails is still reported `Installed`.
+- **An app has half a second to stop,** as shipped. Undo what it did on the
+  gateway in one message, prepared beforehand.
 - **Bind-mount `/etc/resolv.conf`** from the gateway in `config.json`
   to give the app the gateway's resolver.
 - **A 32-bit app runs on the 64-bit image.** Its kernel runs 32-bit
