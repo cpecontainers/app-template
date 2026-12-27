@@ -2,13 +2,13 @@
 # Tests the scripts on an app made from this template: that a finished app
 # passes, and that each mistake is caught. Needs cargo and python3.
 #
-#   run.sh [rename|files|behaviour|needs]   one part, or all of them. The
-#                                           parts share nothing and can run
-#                                           at the same time.
+#   run.sh [rename|files|behaviour|needs|records]   one part, or all of
+#                                           them. The parts share nothing
+#                                           and can run at the same time.
 set -u
 
 part=${1:-all}
-case $part in all | rename | files | behaviour | needs) ;; *) echo "run.sh: no part named $part" >&2; exit 2 ;; esac
+case $part in all | rename | files | behaviour | needs | records) ;; *) echo "run.sh: no part named $part" >&2; exit 2 ;; esac
 wanted() { [ "$part" = all ] || [ "$part" = "$1" ]; }
 
 here=$(cd "$(dirname "$0")" && pwd)
@@ -122,6 +122,28 @@ if wanted needs; then
     broken "needs: optional without a reason" "add 'without'" app.yaml '/without:/d' "$needs"
     broken "needs: a need listed twice" "more than once" app.yaml 's/feature: wan-egress-http/feature: network/' "$needs"
     broken "needs: no list" "spec.requires is missing" app.yaml '/^  requires:/,$d' "$needs"
+fi
+
+if wanted records; then
+    records="python3 scripts/check-compatibility.py"
+    expect "records: none yet passes" 0 "PASS  no compatibility.yaml yet" $records
+    # The example the testing guide gives, which has to be a good one.
+    sed -n '/^apiVersion: cpecontainers.io/,/^```/p' docs/testing.md | sed '/^```/d' > "$work/records.yaml"
+    # wrong <what> <text> <sed expression>: the example with one thing wrong.
+    wrong() {
+        sed "$3" "$work/records.yaml" > compatibility.yaml
+        cmp -s "$work/records.yaml" compatibility.yaml && { failed=1; echo "NOT OK  $1: the edit changed nothing"; }
+        expect "$1" 1 "$2" $records
+    }
+    cp "$work/records.yaml" compatibility.yaml
+    expect "records: the guide's example passes" 0 "PASS  1 compatibility records" $records
+    long=x$(printf '%0299d' 0)
+    wrong "records: a note too long to show" "reboot.note: is 300 characters" "s/note: .*/note: $long/"
+    wrong "records: a build too long to show" "firmware.build: is 300 characters" "s/build: [^ ]*/build: $long/"
+    wrong "records: a result that is not one" "'ok' is not one of" 's/result: pass  .*/result: ok/'
+    wrong "records: a run with no harness" "evidence.harness: is missing" '/harness:/d'
+    wrong "records: a version read as a number" "is not text" 's/version: 5.2.1/version: 5.2/'
+    rm compatibility.yaml
 fi
 
 [ $failed -eq 0 ] && echo "All passed." || { echo "Some failed."; exit 1; }
